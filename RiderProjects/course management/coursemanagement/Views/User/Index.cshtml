@@ -1,0 +1,226 @@
+﻿@model coursemanagement.ViewModels.UserFilterViewModel
+
+@{
+    ViewData["Title"] = "Quản lý người dùng";
+}
+
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+
+<div class="container mt-4 mb-5">
+    <h2 class="fw-bold text-dark mb-4"><i class="bi bi-people-fill"></i> Hệ Thống Quản Lý Người Dùng</h2>
+
+    <form asp-action="Index" method="get" class="row g-3 mb-4 p-3 bg-light border rounded shadow-sm">
+        <div class="col-md-3">
+            <input type="text" name="Keyword" value="@Model.Keyword" class="form-control" placeholder="Tìm theo tên hoặc email..." />
+        </div>
+        <div class="col-md-3">
+            <input type="text" name="DateRange" value="@Model.DateRange" id="daterange" class="form-control" placeholder="Chọn khoảng thời gian tạo..." autocomplete="off" />
+        </div>
+        <div class="col-md-3">
+            <select name="SortOrder" class="form-select">
+                <option value="name_asc" selected="@(Model.SortOrder == "name_asc")">Họ tên (A-Z)</option>
+                <option value="name_desc" selected="@(Model.SortOrder == "name_desc")">Họ tên (Z-A)</option>
+                <option value="date_desc" selected="@(Model.SortOrder == "date_desc")">Tài khoản mới nhất</option>
+                <option value="date_asc" selected="@(Model.SortOrder == "date_asc")">Tài khoản cũ nhất</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search"></i> Lọc dữ liệu</button>
+            <a asp-action="Index" class="btn btn-secondary w-100"><i class="bi bi-arrow-counterclockwise"></i> Reset</a>
+        </div>
+    </form>
+
+    <div class="mb-3">
+        <button type="button" id="btnDeleteSelected" class="btn btn-danger disabled shadow-sm">
+            <i class="bi bi-trash3-fill"></i> Xóa các mục đã chọn (<span id="selectedCount">0</span>)
+        </button>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead class="table-dark text-uppercase fs-7">
+                    <tr>
+                        <th style="width: 45px;" class="text-center">
+                            <input type="checkbox" id="checkAll" class="form-check-input" />
+                        </th>
+                        <th>Họ và tên</th>
+                        <th>Địa chỉ Email</th>
+                        <th>Vai trò</th>
+                        <th>Ngày tạo lập</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Users != null && Model.Users.Any())
+                    {
+                        @foreach (var user in Model.Users)
+                        {
+                            <tr>
+                                <td class="text-center">
+                                    <input type="checkbox" class="user-checkbox form-check-input" value="@user.Id" />
+                                </td>
+                                <td class="fw-bold text-dark">@user.FullName</td>
+                                <td>@user.Email</td>
+                                <td>
+                                    @if (user.Role == "Admin")
+                                    {
+                                        <span class="badge bg-danger px-2 py-1">@user.Role</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-primary px-2 py-1">@user.Role</span>
+                                    }
+                                </td>
+                                <td class="text-muted small">@user.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">
+                                <i class="bi bi-folder-x fs-2 d-block mb-2"></i> Hệ thống không tìm thấy người dùng nào phù hợp.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (Model.Users != null && Model.Users.TotalPages > 1)
+    {
+        var prevDisabled = !Model.Users.HasPreviousPage ? "disabled" : "";
+        var nextDisabled = !Model.Users.HasNextPage ? "disabled" : "";
+
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @prevDisabled">
+                    <a class="page-link" asp-action="Index" 
+                       asp-route-pageIndex="@(Model.Users.PageIndex - 1)"
+                       asp-route-Keyword="@Model.Keyword"
+                       asp-route-DateRange="@Model.DateRange"
+                       asp-route-SortOrder="@Model.SortOrder">Trước</a>
+                </li>
+
+                @for (int i = 1; i <= Model.Users.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.Users.PageIndex ? "active" : "")">
+                        <a class="page-link" asp-action="Index" 
+                           asp-route-pageIndex="@i"
+                           asp-route-Keyword="@Model.Keyword"
+                           asp-route-DateRange="@Model.DateRange"
+                           asp-route-SortOrder="@Model.SortOrder">@i</a>
+                    </li>
+                }
+
+                <li class="page-item @nextDisabled">
+                    <a class="page-link" asp-action="Index" 
+                       asp-route-pageIndex="@(Model.Users.PageIndex + 1)"
+                       asp-route-Keyword="@Model.Keyword"
+                       asp-route-DateRange="@Model.DateRange"
+                       asp-route-SortOrder="@Model.SortOrder">Sau</a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>
+
+@section Scripts {
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@@11"></script>
+
+    <script type="text/javascript">
+        $(function () {
+            $('#daterange').daterangepicker({
+                autoUpdateInput: false,
+                locale: {
+                    cancelLabel: 'Xóa chọn',
+                    format: 'MM/DD/YYYY'
+                }
+            });
+
+            $('#daterange').on('apply.daterangepicker', function(ev, picker) {
+                $(this).val(picker.startDate.format('MM/DD/YYYY') + ' - ' + picker.endDate.format('MM/DD/YYYY'));
+            });
+
+            $('#daterange').on('cancel.daterangepicker', function(ev, picker) {
+                $(this).val('');
+            });
+            
+            $('#checkAll').click(function () {
+                $('.user-checkbox').prop('checked', this.checked);
+                updateDeleteButtonState();
+            });
+
+            $('.user-checkbox').click(function () {
+                if (!this.checked) {
+                    $('#checkAll').prop('checked', false);
+                }
+                if ($('.user-checkbox:checked').length === $('.user-checkbox').length) {
+                    $('#checkAll').prop('checked', true);
+                }
+                updateDeleteButtonState();
+            });
+
+            
+            function updateDeleteButtonState() {
+                var countChecked = $('.user-checkbox:checked').length;
+                $('#selectedCount').text(countChecked);
+                if (countChecked > 0) {
+                    $('#btnDeleteSelected').removeClass('disabled');
+                } else {
+                    $('#btnDeleteSelected').addClass('disabled');
+                }
+            }
+
+            
+            $('#btnDeleteSelected').click(function () {
+                var selectedIds = [];
+                $('.user-checkbox:checked').each(function () {
+                    selectedIds.push($(this).val());
+                });
+
+                if (selectedIds.length === 0) return;
+
+                Swal.fire({
+                    title: 'Xác nhận xóa hàng loạt?',
+                    text: "Bạn có chắc chắn muốn ẩn " + selectedIds.length + " tài khoản đã chọn khỏi hệ thống không?",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Đồng ý xóa',
+                    cancelButtonText: 'Hủy bỏ'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                       
+                        var token = $('input[name="__RequestVerificationToken"]').val();
+
+                        $.ajax({
+                            url: '/User/DeleteSelected',
+                            type: 'POST',
+                            data: { 
+                                ids: selectedIds,
+                                __RequestVerificationToken: token 
+                            },
+                            success: function (response) {
+                                if (response.success) {
+                                    Swal.fire('Thành công!', response.message, 'success').then(() => {
+                                        location.reload();
+                                    });
+                                } else {
+                                    Swal.fire('Thất bại!', response.message, 'error');
+                                }
+                            },
+                            error: function () {
+                                Swal.fire('Lỗi kết nối!', 'Không thể hoàn thành lệnh gửi dữ liệu lên máy chủ.', 'error');
+                            }
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+}
