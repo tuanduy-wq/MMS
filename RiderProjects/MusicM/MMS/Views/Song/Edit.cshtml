@@ -1,0 +1,84 @@
+﻿@model MMS.Models.SongFormViewModel
+
+@{
+    ViewData["Title"] = "Modify Track Metrics Configuration";
+}
+
+<div class="container mt-4 mb-5" style="max-width: 850px;">
+    <div class="card shadow border-0">
+        <div class="card-header bg-warning text-dark p-3">
+            <h4 class="mb-0 fw-bold"><i class="bi bi-pencil-square"></i> Modify Track Metadata Metrics</h4>
+        </div>
+        <div class="card-body p-4">
+            <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="ExistingThumbnailUrl" />
+
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label fw-semibold text-secondary"></label>
+                    <input asp-for="Title" class="form-control form-control-lg" />
+                    <span asp-validation-for="Title" class="text-danger small fw-bold"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="SingerId" class="form-label fw-semibold text-secondary">Target Vocalist / Singer</label>
+                        <select asp-for="SingerId" asp-items="Model.SingerOptions" class="form-select"></select>
+                        <span asp-validation-for="SingerId" class="text-danger small fw-bold"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ComposerId" class="form-label fw-semibold text-secondary">Creative Score Composer</label>
+                        <select asp-for="ComposerId" asp-items="Model.ComposerOptions" class="form-select"></select>
+                        <span asp-validation-for="ComposerId" class="text-danger small fw-bold"></span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label asp-for="ReleaseDate" class="form-label fw-semibold text-secondary">Release Date</label>
+                        <input asp-for="ReleaseDate" class="form-control" type="date" />
+                        <span asp-validation-for="ReleaseDate" class="text-danger small fw-bold"></span>
+                    </div>
+                    <div class="col-md-5">
+                        <label asp-for="ImageFile" class="form-label fw-semibold text-secondary">Upload Alternative Artwork Replacement</label>
+                        <input asp-for="ImageFile" type="file" class="form-control" accept="image/*" />
+                        <span asp-validation-for="ImageFile" class="text-danger small fw-bold"></span>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <span class="d-block small text-muted mb-1 fw-semibold">Current Cover Art</span>
+                        <img src="@Model.ExistingThumbnailUrl" class="img-thumbnail rounded shadow-sm" style="max-height: 85px; object-fit: cover;" alt="Artwork" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Mp3Link" class="form-label fw-semibold text-secondary">Absolute MP3 Streaming Target Link URL</label>
+                    <input asp-for="Mp3Link" class="form-control" />
+                    <span asp-validation-for="Mp3Link" class="text-danger small fw-bold"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Lyrics" class="form-label fw-semibold text-secondary">Rich Composition Lyrics Document</label>
+                    <textarea asp-for="Lyrics" id="lyricsRichEditor" class="form-control" rows="6"></textarea>
+                    <span asp-validation-for="Lyrics" class="text-danger small fw-bold"></span>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                    <a asp-action="Index" class="btn btn-outline-secondary px-4">Cancel and return</a>
+                    <button type="submit" class="btn btn-warning px-5 shadow-sm fw-bold">Commit Metadata Updates</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.ckeditor.com/ckeditor5/36.0.1/classic/ckeditor.js"></script>
+    <script>
+        ClassicEditor
+            .create(document.querySelector('#lyricsRichEditor'))
+            .catch(error => {
+                console.error("CKEditor editing framework initialization failure:", error);
+            });
+    </script>
+}

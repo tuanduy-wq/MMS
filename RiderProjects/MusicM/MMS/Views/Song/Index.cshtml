@@ -1,0 +1,198 @@
+﻿@model IEnumerable<MMS.Models.Song>
+@using System.Text.Encodings.Web
+
+@{
+    ViewData["Title"] = "Music Catalog Matrix";
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+}
+
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-dark"><i class="bi bi-music-note-list text-primary"></i> Music Catalog</h2>
+        <a asp-action="Create" class="btn btn-primary px-4 shadow-sm">
+            <i class="bi bi-plus-circle"></i> Add New Track
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4 bg-light">
+        <div class="card-body p-3">
+            <form asp-action="Index" method="get" class="row g-2">
+                <div class="col-md-9">
+                    <input type="text" name="searchTerm" value="@ViewBag.CurrentSearchTerm" class="form-control" placeholder="Search tracks by title keywords..." />
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-dark w-100"><i class="bi bi-search"></i> Filter</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary" title="Clear Filters"><i class="bi bi-arrow-counterclockwise"></i></a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4 p-3 bg-dark text-white d-none" id="audioPlayerHUD">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-3">
+                <i class="bi bi-disc-fill text-warning spinning fs-4"></i>
+                <div>
+                    <span id="nowPlayingTitle" class="fw-bold d-block text-truncate" style="max-width: 250px;">Streaming...</span>
+                </div>
+            </div>
+            <audio id="coreAudioEngine" controls class="w-50" style="height: 32px;"></audio>
+            <button type="button" class="btn-close btn-close-white" onclick="killAudioInstance()"></button>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark text-uppercase fs-7">
+                    <tr>
+                        <th style="width: 80px;">Cover</th>
+                        <th>Track Specs</th>
+                        <th>Vocalist</th>
+                        <th>Composer</th>
+                        <th>Release</th>
+                        <th style="width: 180px;" class="text-center">Controls</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <img src="@item.ThumbnailUrl" class="rounded img-thumbnail" style="width: 60px; height: 60px; object-fit: cover;" alt="Cover" />
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark text-truncate" style="max-width: 220px;">@item.Title</div>
+                                    
+                                    @if (!string.IsNullOrEmpty(item.Mp3Link))
+                                    {
+                                        <button type="button" class="btn btn-sm btn-link p-0 text-success text-decoration-none fw-semibold small" onclick="streamAudioInstance('@JavaScriptEncoder.Default.Encode(item.Title)', '@item.Mp3Link')">
+                                            <i class="bi bi-play-circle-fill"></i> Stream Track
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <small class="text-muted"><i class="bi bi-slash-circle"></i> Audio payload dead</small>
+                                    }
+                                </td>
+                                <td><span class="badge bg-info text-dark">@item.Singer?.Name</span></td>
+                                <td><span class="badge bg-secondary">@item.Composer?.Name</span></td>
+                                <td class="small text-muted">@item.ReleaseDate.ToString("MM/dd/yyyy")</td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-info" title="View Lyrics"><i class="bi bi-eye"></i></a>
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-warning" title="Edit Meta"><i class="bi bi-pencil"></i></a>
+                                        
+                                        <button type="button" class="btn btn-outline-danger" onclick="triggerSoftDeletePipeline(@item.Id, '@JavaScriptEncoder.Default.Encode(item.Title)')" title="Purge entry">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">
+                                <i class="bi bi-music-note-slash fs-2 d-block mb-2"></i> No active musical data configurations found matching query terms.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (totalPages > 1)
+    {
+        <nav aria-label="Catalog Navigation Map" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@(currentPage - 1)" asp-route-searchTerm="@ViewBag.CurrentSearchTerm">Previous</a>
+                </li>
+
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    <li class="page-item @(i == currentPage ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-searchTerm="@ViewBag.CurrentSearchTerm">@i</a>
+                    </li>
+                }
+
+                <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@(currentPage + 1)" asp-route-searchTerm="@ViewBag.CurrentSearchTerm">Next</a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@@11"></script>
+    
+    <script type="text/javascript">
+        function streamAudioInstance(title, mp3Url) {
+            var panelHUD = document.getElementById("audioPlayerHUD");
+            var coreEngine = document.getElementById("coreAudioEngine");
+            var titleDisplay = document.getElementById("nowPlayingTitle");
+            
+            titleDisplay.innerText = "Now Streaming: " + title;
+            coreEngine.src = mp3Url;
+            panelHUD.classList.remove("d-none");
+            coreEngine.play();
+        }
+
+        function killAudioInstance() {
+            var coreEngine = document.getElementById("coreAudioEngine");
+            coreEngine.pause();
+            document.getElementById("audioPlayerHUD").classList.add("d-none");
+        }
+        
+        function triggerSoftDeletePipeline(songId, songTitle) {
+            Swal.fire({
+                title: 'Soft-purge track context?',
+                text: "Are you sure you want to flag track '" + songTitle + "' as deleted?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Yes, execute soft-delete!',
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '/Song/Delete',
+                        type: 'POST',
+                        data: { id: songId },
+                        success: function (response) {
+                            if (response.success) {
+                                Swal.fire('Purged!', response.message, 'success').then(() => {
+                                    location.reload(); 
+                                });
+                            } else {
+                                Swal.fire('Error context!', response.message, 'error');
+                            }
+                        },
+                        error: function () {
+                            Swal.fire('Failed!', 'Asynchronous connection state lost during transaction execution.', 'error');
+                        }
+                    });
+                }
+            });
+        }
+    </script>
+    
+    <style>
+        .spinning {
+            animation: rotateDisk 3.5s linear infinite;
+            display: inline-block;
+        }
+        @("@")keyframes rotateDisk {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+}

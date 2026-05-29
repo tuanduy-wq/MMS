@@ -1,0 +1,70 @@
+﻿@model MMS.Models.Song
+
+@{
+    ViewData["Title"] = $"{Model.Title} - Track Specifications";
+}
+
+<div class="container mt-4 mb-5" style="max-width: 900px;">
+    <div class="mb-3">
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Return to Catalog Management
+        </a>
+    </div>
+
+    <div class="card shadow border-0 overflow-hidden mb-4">
+        <div class="row g-0">
+            <div class="col-md-4 bg-dark d-flex align-items-center justify-content-center p-3 text-center">
+                <div>
+                    <img src="@Model.ThumbnailUrl" class="img-fluid rounded shadow-lg mb-3" style="max-height: 240px; width: 100%; object-fit: cover;" alt="Artwork Cover" />
+                    <span class="badge bg-light text-dark text-uppercase tracking-wider fs-8">Catalog ID: #@Model.Id</span>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card-body p-4">
+                    <h2 class="fw-bold text-dark mb-1">@Model.Title</h2>
+                    <p class="text-muted small mb-3">Published on: @Model.ReleaseDate.ToString("MMddyyyy")</p>
+
+                    <div class="row g-2 mb-4">
+                        <div class="col-sm-6">
+                            <div class="p-2 border rounded bg-light">
+                                <small class="text-muted d-block text-uppercase font-monospace fs-8">Vocalist / Singer</small>
+                                <strong class="text-primary">@Model.Singer?.Name</strong>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-2 border rounded bg-light">
+                                <small class="text-muted d-block text-uppercase font-monospace fs-8">Composition Author</small>
+                                <strong class="text-success">@Model.Composer?.Name</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-light border rounded-3 d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-play-circle-fill text-success fs-3"></i>
+                            <span class="fw-semibold text-secondary small">Direct Media Audio Pipeline</span>
+                        </div>
+                        <audio src="@Model.Mp3Link" controls style="height: 30px;"></audio>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow border-0">
+        <div class="card-header bg-dark text-white p-3">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-file-earmark-music-fill text-warning"></i> Certified Rich Composition Lyrics</h5>
+        </div>
+        <div class="card-body p-4 bg-white" style="line-height: 1.8;">
+            <div class="lyrics-html-render-zone text-dark">
+                @Html.Raw(Model.Lyrics)
+            </div>
+        </div>
+        <div class="card-footer bg-light p-3 d-flex justify-content-end">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning px-4 fw-bold">
+                <i class="bi bi-pencil-square"></i> Modify Track Metadata
+            </a>
+        </div>
+    </div>
+</div>
